@@ -38,6 +38,8 @@ class OrderSnapshot:
     total: float | None = field(default=None, repr=False, kw_only=True)
     currency: str | None = field(default=None, repr=False, kw_only=True)
     payload_fields: tuple = field(default=(), repr=False, kw_only=True)
+    # Wolt's own status text, before it is mapped to the integration's list.
+    raw_status: str | None = field(default=None, repr=False, kw_only=True)
 
 
 @dataclass(frozen=True)

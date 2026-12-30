@@ -122,6 +122,7 @@ class WoltSensor(CoordinatorEntity, SensorEntity):
         if order is None or self.coordinator.data["status"] is None:
             return None
         attributes = {
+            "wolt_status": order.raw_status,
             "items": [dict(item) for item in order.items],
             "total": order.total,
             "currency": order.currency,

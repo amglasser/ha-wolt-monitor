@@ -256,6 +256,7 @@ def normalize_order(payload: dict, *, minutes_verified=False) -> OrderSnapshot:
         total=money(payload.get("total_price")),
         currency=payload.get("currency") if isinstance(payload.get("currency"), str) else None,
         payload_fields=tuple(sorted(str(key) for key in payload)),
+        raw_status=raw if isinstance(raw, str) else None,
     )
 
 
