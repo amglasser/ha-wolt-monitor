@@ -33,6 +33,11 @@ class OrderSnapshot:
     estimated_delivery_time: datetime | None = field(default=None, repr=False, kw_only=True)
     terminal: bool = False
     delivery_in_progress: bool | None = None
+    # Order contents: memory only, never part of repr or diagnostics.
+    items: tuple = field(default=(), repr=False, kw_only=True, hash=False)
+    total: float | None = field(default=None, repr=False, kw_only=True)
+    currency: str | None = field(default=None, repr=False, kw_only=True)
+    payload_fields: tuple = field(default=(), repr=False, kw_only=True)
 
 
 @dataclass(frozen=True)

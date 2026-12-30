@@ -88,6 +88,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class WoltSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
+    # Order contents stay out of the recorder database.
+    _unrecorded_attributes = frozenset({"items", "total", "currency", "payload_fields"})
 
     def __init__(self, coordinator, description):
         super().__init__(coordinator)
@@ -111,6 +113,23 @@ class WoltSensor(CoordinatorEntity, SensorEntity):
         if key in {"eta", "distance"}:
             return value if type(value) is int and value >= 0 else None
         return value if isinstance(value, str) and value else None
+
+    @property
+    def extra_state_attributes(self):
+        if self.entity_description.value_key != "status":
+            return None
+        order = self.coordinator.runtime.order
+        if order is None or self.coordinator.data["status"] is None:
+            return None
+        attributes = {
+            "items": [dict(item) for item in order.items],
+            "total": order.total,
+            "currency": order.currency,
+        }
+        if not order.items:
+            # Field names only (no values), to find where Wolt puts the items.
+            attributes["payload_fields"] = list(order.payload_fields)
+        return attributes
 
     @property
     def available(self):

@@ -192,6 +192,28 @@ def forecast_time(payload: dict, *, minutes_verified=False) -> datetime | None:
     return None
 
 
+def money(value) -> float | None:
+    """Wolt amounts are integers in minor units (cents)."""
+    return value / 100 if type(value) is int else None
+
+
+def normalize_items(value) -> tuple:
+    """Keep name, count and line amount; skip anything without a name."""
+    if not isinstance(value, list):
+        return ()
+    items = []
+    for item in value:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            continue
+        count = item.get("count") if type(item.get("count")) is int else 1
+        amount = money(item.get("end_amount"))
+        if amount is None:
+            unit = money(item.get("price"))
+            amount = None if unit is None else round(unit * count, 2)
+        items.append({"name": item["name"], "count": count, "amount": amount})
+    return tuple(items)
+
+
 def normalize_order(payload: dict, *, minutes_verified=False) -> OrderSnapshot:
     """Interpret one local details object; never perform a request."""
     if (
@@ -230,6 +252,10 @@ def normalize_order(payload: dict, *, minutes_verified=False) -> OrderSnapshot:
         delivery_in_progress=False
         if status in {"received", "acknowledged", "scheduled", "preparing"}
         else None,
+        items=normalize_items(payload.get("items")),
+        total=money(payload.get("total_price")),
+        currency=payload.get("currency") if isinstance(payload.get("currency"), str) else None,
+        payload_fields=tuple(sorted(str(key) for key in payload)),
     )
 
 
